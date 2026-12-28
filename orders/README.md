@@ -3,7 +3,7 @@
 자주 쓰는 부탁 문구를 카드로 저장해 두고, 톡 눌러 골라 클립보드에 복사하는 웹앱입니다.
 앱 설치 없이 일반 웹 브라우저에서 바로 열 수 있는 **범용 예시 버전**입니다.
 
-배포 페이지: https://codingplushagi-lab.github.io/my-pickle-orders/
+배포 페이지: https://codingplushagi-lab.github.io/-/orders/
 
 ## 주요 기능
 
