@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="자주 쓰는 부탁 문구를 카드로 저장해 두고, 톡 눌러 골라 복사하는 웹앱">
+<meta name="theme-color" content="#FFF6EC">
+<title>내 피클 단골 주문서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ground: #FFF6EC;
+    --card: #FFFFFF;
+    --fill: #F6EADC;
+    --text: #1F1A17;
+    --quiet: #5C5047;
+    --faint: #8F8074;
+    --key: #CA3F2E;
+    --key-dark: #A62F20;
+    --on-key: #FFFFFF;
+    --danger: #C92E30;
+    --outline: #EADACA;
+    --shadow-soft: 0 6px 18px rgb(80 48 24 / .07);
+    --shadow-float: 0 10px 26px rgb(202 63 46 / .28);
+    --radius-card: 24px;
+    --radius-inner: 18px;
+    --bottom-bar-h: 132px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #1A1715;
+      --card: #26221F;
+      --fill: #342E2A;
+      --text: #FAF4EE;
+      --quiet: #CFC3B8;
+      --faint: #96897E;
+      --key: #CA3F2E;
+      --key-dark: #A62F20;
+      --on-key: #FFFFFF;
+      --danger: #F26C6E;
+      --outline: #3C342F;
+      --shadow-soft: 0 8px 20px rgb(0 0 0 / .34);
+      --shadow-float: 0 10px 28px rgb(0 0 0 / .48);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    color: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    outline: none;
+    background: transparent;
+  }
+
+  .app {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 20px calc(var(--bottom-bar-h) + env(safe-area-inset-bottom) + 34px);
+    min-width: 0;
+  }
+
+  /* Hero Header */
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--card);
+    border-radius: 26px;
+    padding: 22px 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid var(--outline);
+  }
+  .hero-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .mascot-badge {
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-text { min-width: 0; }
+  .title {
+    margin: 0;
+    font-family: Jua, 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--key);
+  }
+  .subtitle {
+    margin: 6px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+
+  .icon-text-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .icon-text-btn:active { transform: scale(.96); }
+
+  svg.glyph {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Add Card (spacious, easy to add) */
+  .composer {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid var(--outline);
+  }
+  .composer-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .composer-hint {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--key);
+    background: rgb(202 63 46 / .10);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .order-input {
+    width: 100%;
+    min-height: 82px;
+    padding: 16px 18px;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.5;
+    resize: none;
+    display: block;
+  }
+  .order-input::placeholder { color: var(--faint); }
+  .order-input:focus { box-shadow: 0 0 0 2.5px var(--key); }
+
+  .composer-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .save-btn {
+    min-height: 54px;
+    min-width: 120px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--key-dark);
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out, opacity 120ms ease-out;
+  }
+  .save-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--key-dark);
+  }
+  .save-btn:disabled { opacity: .4; box-shadow: none; }
+
+  .chip-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 14px 2px 4px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chip-scroll::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip.active { background: var(--chip-color, var(--key)); color: #FFFFFF; }
+  .dot { width: 11px; height: 11px; border-radius: 999px; flex-shrink: 0; }
+  .chip.active .dot { background: #FFFFFF !important; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 2px 22px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 16.5px;
+    font-weight: 800;
+    border: 2px solid var(--outline);
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .filter-chip:active { transform: scale(.96); }
+  .filter-chip.active {
+    background: var(--chip-color, var(--key));
+    border-color: var(--chip-color, var(--key));
+    color: #FFFFFF;
+  }
+  .filter-chip.active .dot { background: #FFFFFF !important; }
+  .filter-count { font-size: 14.5px; font-weight: 700; opacity: .82; }
+
+  /* Sections */
+  .section { margin-bottom: 34px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px 14px;
+  }
+  .section-title-wrap { display: flex; align-items: center; gap: 11px; }
+  .mini-eyes {
+    width: 38px;
+    height: 24px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .ey {
+    width: 12px;
+    height: 15px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1.5px solid #221D1A;
+    position: relative;
+  }
+  .ey::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #221D1A;
+  }
+  .section-title {
+    margin: 0;
+    font-family: Jua, 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+  }
+  .section-count {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--quiet);
+    background: var(--card);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--outline);
+  }
+
+  /* Spacious single-column cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .order-card {
+    position: relative;
+    background: var(--card);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    border: 2px solid var(--outline);
+    box-shadow: var(--shadow-soft);
+    transition: transform 120ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out;
+  }
+  .order-card:active { transform: scale(.988); }
+  .order-card.selected {
+    border-color: var(--card-color, var(--key));
+    box-shadow: 0 0 0 3px var(--card-color, var(--key)), var(--shadow-soft);
+  }
+  .card-top-band { height: 11px; width: 100%; background: var(--card-color, var(--key)); }
+  .card-body {
+    position: relative;
+    padding: 24px 62px 24px 22px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .order-text {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.58;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .order-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .selected-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--card-color, var(--key));
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  /* Clear top-right X delete button (48px touch target) */
+  .del-btn {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--quiet);
+    background: var(--fill);
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 120ms ease-out, color 120ms ease-out;
+  }
+  .del-btn::after { content: ""; position: absolute; inset: -5px; }
+  .del-btn svg.glyph { width: 19px; height: 19px; }
+  .del-btn:active { color: var(--danger); transform: scale(.92); }
+
+  .empty-state {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    border: 2px dashed var(--outline);
+    padding: 34px 22px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  /* Floating bottom action bar */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+    background: var(--ground);
+    background: color-mix(in srgb, var(--ground) 95%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 2px solid var(--outline);
+  }
+  .bottom-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .picked-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px;
+    min-height: 24px;
+  }
+  .picked-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .clear-pick-btn {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--key);
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgb(202 63 46 / .10);
+    cursor: pointer;
+  }
+
+  .run-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 62px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    text-decoration: none;
+    font-family: Jua, 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--key-dark), var(--shadow-float);
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out, opacity 140ms ease-out;
+  }
+  .run-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--key-dark); }
+  .run-btn.disabled { opacity: .46; box-shadow: none; }
+  .run-btn.disabled:active { transform: none; }
+
+  /* Modal sheet */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgb(24 18 14 / .50);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  .overlay.open { display: flex; }
+  @media (min-width: 640px) { .overlay { align-items: center; } }
+  .sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 84vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 26px;
+    padding: 24px 22px;
+    border: 2px solid var(--outline);
+    box-shadow: 0 18px 42px rgb(0 0 0 / .24);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .sheet-title { margin: 0; font-family: Jua, 'Pretendard Variable', Pretendard, system-ui, sans-serif; font-size: 25px; font-weight: 400; }
+  .sheet-close {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--fill);
+    cursor: pointer;
+  }
+  .new-cat-row { display: flex; gap: 10px; margin-bottom: 20px; }
+  .new-cat-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 54px;
+    padding: 0 16px;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .new-cat-input:focus { box-shadow: 0 0 0 2.5px var(--key); }
+
+  .cat-list { display: flex; flex-direction: column; gap: 10px; }
+  .cat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px 14px;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+  }
+  .cat-row-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cat-row-count { font-size: 15px; color: var(--quiet); font-weight: 700; }
+  .cat-move-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cat-move-btn:disabled { opacity: .28; cursor: default; }
+  .cat-del-btn { color: var(--danger); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom) + 16px);
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 32px);
+    padding: 14px 20px;
+    border-radius: 999px;
+    background: #1F1A17;
+    color: #FFFFFF;
+    font-size: 16.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgb(0 0 0 / .24);
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  .toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .toast-undo {
+    font-size: 16px;
+    font-weight: 800;
+    color: #FFB6A9;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+</style>
+</head>
+<body>
+<!-- 일반 웹 브라우저용 인라인 SVG 아이콘 정의 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="glyph-play" viewBox="0 0 24 24">
+      <path d="M8 5.2 19 12 8 18.8V5.2z"/>
+    </symbol>
+    <symbol id="glyph-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11.5" height="11.5" rx="2.4"/>
+      <path d="M5.5 15H4.8A1.8 1.8 0 0 1 3 13.2V4.8A1.8 1.8 0 0 1 4.8 3h8.4A1.8 1.8 0 0 1 15 4.8v.7"/>
+    </symbol>
+    <symbol id="glyph-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="glyph-chevron-up" viewBox="0 0 24 24">
+      <path d="M18 15l-6-6-6 6"/>
+    </symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
+    </symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24">
+      <path d="M3.5 6h17"/>
+      <path d="M8.5 6V4.6A1.6 1.6 0 0 1 10.1 3h3.8a1.6 1.6 0 0 1 1.6 1.6V6"/>
+      <path d="M18.6 6l-.9 13.2a1.9 1.9 0 0 1-1.9 1.8H8.2a1.9 1.9 0 0 1-1.9-1.8L5.4 6"/>
+      <path d="M10 11v6M14 11v6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="hero">
+    <div class="hero-left">
+      <div class="mascot-badge" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="62" height="62">
+          <path d="M40 8 C48 8, 54 16, 52 24 C60 22, 70 28, 69 37 C68 44, 61 48, 55 48 C61 54, 61 65, 53 69 C46 73, 41 67, 40 62 C39 67, 34 73, 27 69 C19 65, 19 54, 25 48 C19 48, 12 44, 11 37 C10 28, 20 22, 28 24 C26 16, 32 8, 40 8 Z" fill="#F16654" stroke="#221D1A" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="33" cy="39" rx="7.5" ry="9.5" fill="#FFFFFF" stroke="#221D1A" stroke-width="2.2"/>
+          <ellipse cx="47" cy="39" rx="7.5" ry="9.5" fill="#FFFFFF" stroke="#221D1A" stroke-width="2.2"/>
+          <circle cx="35" cy="40" r="3.6" fill="#221D1A"/>
+          <circle cx="49" cy="40" r="3.6" fill="#221D1A"/>
+          <circle cx="36.2" cy="38.5" r="1.2" fill="#FFFFFF"/>
+          <circle cx="50.2" cy="38.5" r="1.2" fill="#FFFFFF"/>
+          <path d="M37 51 Q40 54 43 51" fill="none" stroke="#221D1A" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="hero-text">
+        <h1 class="title">내 피클 단골 주문서</h1>
+        <p class="subtitle">자주 쓰는 말을 톡 눌러 복사해 바로 보내세요!</p>
+      </div>
+    </div>
+    <button type="button" class="icon-text-btn" id="openCatMgr" aria-label="분류 관리">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+      <span>분류</span>
+    </button>
+  </header>
+
+  <section class="composer" aria-label="새 주문서 추가">
+    <div class="composer-label">
+      <span>+ 내 주문서 추가하기</span>
+      <span class="composer-hint" id="autoHint">자동 분류 대기 중</span>
+    </div>
+    <textarea
+      rows="2"
+      class="order-input"
+      id="orderInput"
+      placeholder="자주 쓰는 문구를 여기에 적어 주세요 (예: 결과 나오기 전에 자가점검해)"
+      maxlength="240"
+    ></textarea>
+    <div class="chip-scroll" id="composerChips" role="group" aria-label="저장할 분류 선택"></div>
+    <div class="composer-actions">
+      <button type="button" class="save-btn" id="saveBtn" disabled>추가하기</button>
+    </div>
+  </section>
+
+  <nav class="filter-bar" id="filterBar" aria-label="상황별 분류 보기"></nav>
+
+  <main id="ordersContainer"></main>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div class="picked-preview">
+      <span class="picked-text" id="pickedText">카드를 톡 눌러 복사할 주문서를 골라 주세요</span>
+      <button type="button" class="clear-pick-btn" id="clearPickBtn" hidden>해제</button>
+    </div>
+    <button type="button" class="run-btn disabled" id="copyBtn" aria-disabled="true">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
+      <span>선택한 문구 복사하기</span>
+    </button>
+  </div>
+</div>
+
+<!-- 분류 관리 시트 -->
+<div class="overlay" id="catOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="catSheetTitle">분류 만들기 · 순서 바꾸기</h2>
+      <button type="button" class="sheet-close" id="closeCatMgr" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="new-cat-row">
+      <input type="text" class="new-cat-input" id="newCatInput" placeholder="새 분류 이름 (예: 수업 준비)" maxlength="24">
+      <button type="button" class="save-btn" id="addCatBtn" style="min-height:54px;min-width:86px;padding:0 18px;">추가</button>
+    </div>
+    <div class="cat-list" id="catMgrList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" class="toast-undo" id="toastUndo" hidden>되돌리기</button>
+</div>
+
+<script>
+(() => {
+  const POP_COLORS = {
+    guard: '#CA3F2E',
+    memory: '#6A4EC4',
+    credit: '#1F8661',
+    daily: '#9C5E00',
+  };
+  const COLOR_POOL = ['#2E6EC2', '#C13D77', '#2E8540', '#CA3F2E', '#6A4EC4', '#9C5E00'];
+
+  const DEFAULT_CATEGORIES = [
+    { id: 'guard', name: '길들이기·실수막기', dot: '#CA3F2E', builtin: true },
+    { id: 'memory', name: '똑똑하게 기억시키기', dot: '#6A4EC4', builtin: true },
+    { id: 'credit', name: '크레딧 아끼기', dot: '#1F8661', builtin: true },
+    { id: 'daily', name: '자주 쓰는 일상 심부름', dot: '#9C5E00', builtin: true },
+  ];
+
+  const DEFAULT_ORDERS = [
+    { id: 'o-g1', catId: 'guard', text: '되돌릴 수 없는 일(발송·결제·삭제·덮어쓰기)은 실행 전에 꼭 먼저 보여 주고 내 확인을 받아 줘.' },
+    { id: 'o-g2', catId: 'guard', text: '확실하지 않은 숫자·날짜·가격은 추측하지 말고, 미확인인 건 미확인이라고 솔직히 말해 줘.' },
+    { id: 'o-g3', catId: 'guard', text: '막히거나 예상과 다른 조건이 나오면 임의로 재시도하지 말고 바로 멈춰서 알려 줘.' },
+    { id: 'o-m1', catId: 'memory', text: '방금 정한 기준을 앞으로도 잊지 말고 계속 지켜 줘.' },
+    { id: 'o-m2', catId: 'memory', text: '공개 자료에는 별명 빼고 내가 지정한 이름·직함만 써 줘.' },
+    { id: 'o-m3', catId: 'memory', text: '이 대화는 이전 작업 맥락과 섞지 말고 완전히 새로 시작해 줘.' },
+    { id: 'o-c1', catId: 'credit', text: 'AI 영상이나 이미지 새로 생성하지 말고, 기존 결과물 재편집(추가 크레딧 0)으로 해 줘.' },
+    { id: 'o-c2', catId: 'credit', text: '바로 영상 만들지 말고 먼저 핵심 컷 스틸 이미지 1~3장만 보여 줘.' },
+    { id: 'o-c3', catId: 'credit', text: '중요한 핵심 컷만 AI로 만들고, 나머지는 줌·전환 편집으로 비용을 아껴 줘.' },
+    { id: 'o-d1', catId: 'daily', text: '오늘 우리 동네 날씨랑 미세먼지, 한국금거래소 순금 1돈 시세 짧게 정리해 줘.' },
+    { id: 'o-d2', catId: 'daily', text: '우리 지역 교육지원청에 오늘 새로 올라온 모집 공고 확인해 줘.' },
+    { id: 'o-d3', catId: 'daily', text: '이 사진이랑 비슷한 상품 최저가를 네이버·쿠팡·지마켓에서 비교해서 링크로 줘.' },
+    { id: 'o-d4', catId: 'daily', text: '결과 나오기 전에 자가점검해' },
+  ];
+
+  const K_PREFIX = 'web_orders_v1_';
+  const K_INIT = K_PREFIX + 'initialized';
+  const K_CAT_ORDER = K_PREFIX + 'cat_order';
+  const K_CAT_PREFIX = K_PREFIX + 'cat:';
+  const K_ORDER_PREFIX = K_PREFIX + 'order:';
+  const K_ORDER_IDS = K_PREFIX + 'order_ids';
+  const K_SELECTED = K_PREFIX + 'selected_order';
+  const K_FILTER = K_PREFIX + 'active_filter';
+
+  const state = {
+    categories: [],
+    orders: [],
+    activeFilter: 'all',
+    selectedId: '',
+    composerCat: 'auto',
+    lastDeleted: null,
+  };
+
+  // localStorage가 막힌 환경에서도 동작하도록 메모리 대체 저장소를 둔다
+  const store = (() => {
+    const mem = new Map();
+    let usable = true;
+    try {
+      const probe = K_PREFIX + 'probe';
+      localStorage.setItem(probe, '1');
+      localStorage.removeItem(probe);
+    } catch (e) {
+      usable = false;
+    }
+    return {
+      get(k) {
+        if (usable) { try { return localStorage.getItem(k); } catch (e) { /* fall through */ } }
+        return mem.has(k) ? mem.get(k) : null;
+      },
+      set(k, v) {
+        mem.set(k, String(v));
+        if (usable) { try { localStorage.setItem(k, v); } catch (e) { /* keep memory copy */ } }
+      },
+      remove(k) {
+        mem.delete(k);
+        if (usable) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+      },
+    };
+  })();
+
+  function sGet(k) {
+    try { return sessionStorage.getItem(k); } catch (e) { return null; }
+  }
+  function sSet(k, v) {
+    try { sessionStorage.setItem(k, v); } catch (e) { /* ignore */ }
+  }
+
+  function safeParse(str, fallback) {
+    try { const v = JSON.parse(str); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+
+  function resolveColor(cat, idx = 0) {
+    if (!cat) return '#CA3F2E';
+    if (POP_COLORS[cat.id]) return POP_COLORS[cat.id];
+    if (cat.dot && cat.dot.startsWith('#')) return cat.dot;
+    return COLOR_POOL[idx % COLOR_POOL.length];
+  }
+
+  function loadData() {
+    if (!store.get(K_INIT)) {
+      store.set(K_CAT_ORDER, JSON.stringify(DEFAULT_CATEGORIES.map(c => c.id)));
+      DEFAULT_CATEGORIES.forEach(c => store.set(K_CAT_PREFIX + c.id, JSON.stringify(c)));
+      store.set(K_ORDER_IDS, JSON.stringify(DEFAULT_ORDERS.map(o => o.id)));
+      DEFAULT_ORDERS.forEach(o => store.set(K_ORDER_PREFIX + o.id, JSON.stringify(o)));
+      store.set(K_INIT, '1');
+    }
+
+    const catOrder = safeParse(store.get(K_CAT_ORDER), []);
+    const cats = [];
+    catOrder.forEach((id, idx) => {
+      const c = safeParse(store.get(K_CAT_PREFIX + id), null);
+      if (c && c.id && c.name) { c.color = resolveColor(c, idx); cats.push(c); }
+    });
+    state.categories = cats.length ? cats : DEFAULT_CATEGORIES.map((c, i) => ({ ...c, color: resolveColor(c, i) }));
+
+    const orderIds = safeParse(store.get(K_ORDER_IDS), []);
+    const orders = [];
+    orderIds.forEach(id => {
+      const o = safeParse(store.get(K_ORDER_PREFIX + id), null);
+      if (o && o.id && o.text) orders.push(o);
+    });
+    state.orders = orders;
+
+    const sel = safeParse(store.get(K_SELECTED), null);
+    state.selectedId = (sel && sel.id && orders.some(o => o.id === sel.id)) ? sel.id : '';
+
+    const savedFilter = sGet(K_FILTER) || 'all';
+    state.activeFilter = (savedFilter === 'all' || state.categories.some(c => c.id === savedFilter)) ? savedFilter : 'all';
+  }
+
+  function cleanBodyText(raw) {
+    let s = (raw || '').trim().replace(/\s+/g, ' ');
+    if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith('“') && s.endsWith('”')) || (s.startsWith("'") && s.endsWith("'"))) {
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  }
+
+  function detectCategory(text) {
+    const t = text.toLowerCase();
+    const rules = [
+      { id: 'credit', re: /크레딧|아끼|절약|비용|재편집|스틸|하이브리드|추가\s*생성|생성하지\s*말고|0원|무료|싼|저렴|유료/ },
+      { id: 'memory', re: /기억|잊지|앞으로|계속\s*지켜|맥락|새로\s*시작|직함|표기|별명|말투|존댓말|반말|호칭|이름|규칙/ },
+      { id: 'guard', re: /확인|멈춰|추측|실수|덮어쓰|결제|삭제|미확인|발송|승인|금지|하지\s*마|조심|보여\s*주고|재시도/ },
+      { id: 'daily', re: /날씨|미세먼지|금값|순금|시세|공고|최저가|비교|링크|메일|일정|캘린더|번역|요약|알림|전화|예약|주문|자가점검/ },
+    ];
+    for (const r of rules) {
+      if (r.re.test(t) && state.categories.some(c => c.id === r.id)) return r.id;
+    }
+    if (state.activeFilter !== 'all' && state.categories.some(c => c.id === state.activeFilter)) {
+      return state.activeFilter;
+    }
+    return (state.categories.find(c => c.id === 'daily') || state.categories[0]).id;
+  }
+
+  function catById(id) {
+    return state.categories.find(c => c.id === id) || state.categories[0];
+  }
+
+  function saveCatOrder() { store.set(K_CAT_ORDER, JSON.stringify(state.categories.map(c => c.id))); }
+  function saveOrderIds() { store.set(K_ORDER_IDS, JSON.stringify(state.orders.map(o => o.id))); }
+
+  function saveSelectedOrder() {
+    const order = state.orders.find(o => o.id === state.selectedId);
+    if (!order) { store.remove(K_SELECTED); return; }
+    const cat = catById(order.catId);
+    store.set(K_SELECTED, JSON.stringify({
+      id: order.id, category: cat ? cat.name : '', text: order.text, picked_at: new Date().toISOString()
+    }));
+  }
+
+  let toastTimer = null;
+  function showToast(msg, allowUndo = false, duration) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    document.getElementById('toastUndo').hidden = !allowUndo;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      if (allowUndo) state.lastDeleted = null;
+    }, duration || (allowUndo ? 4200 : 2200));
+  }
+
+  // 선택된 주문서에 맞춰 하단 복사 버튼 상태를 갱신한다
+  function renderBottomBar() {
+    const pickedText = document.getElementById('pickedText');
+    const clearBtn = document.getElementById('clearPickBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const order = state.orders.find(o => o.id === state.selectedId);
+    if (order) {
+      pickedText.textContent = '선택됨: ' + order.text;
+      clearBtn.hidden = false;
+      copyBtn.classList.remove('disabled');
+      copyBtn.setAttribute('aria-disabled', 'false');
+    } else {
+      pickedText.textContent = '카드를 톡 눌러 복사할 주문서를 골라 주세요';
+      clearBtn.hidden = true;
+      copyBtn.classList.add('disabled');
+      copyBtn.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  // 클립보드 복사: Clipboard API → 숨은 textarea + execCommand 폴백
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) { /* 폴백으로 이동 */ }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.setAttribute('aria-hidden', 'true');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.width = '1px';
+      ta.style.height = '1px';
+      ta.style.fontSize = '16px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      const prevFocus = document.activeElement;
+      const selection = document.getSelection();
+      const prevRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (selection) {
+        selection.removeAllRanges();
+        if (prevRange) selection.addRange(prevRange);
+      }
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function copySelectedOrder() {
+    const order = state.orders.find(o => o.id === state.selectedId);
+    if (!order) {
+      showToast('먼저 복사할 주문서 카드를 톡 눌러 골라 주세요!');
+      return;
+    }
+    saveSelectedOrder();
+    const ok = await copyTextToClipboard(order.text);
+    if (ok) {
+      showToast('복사했어요! 채팅창에 붙여 넣어 보내세요.', false, 2800);
+    } else {
+      showToast('복사에 실패했어요. 문구를 길게 눌러 직접 복사해 주세요.', false, 2800);
+    }
+  }
+
+  function renderComposer() {
+    const chipsEl = document.getElementById('composerChips');
+    const inputEl = document.getElementById('orderInput');
+    const hintEl = document.getElementById('autoHint');
+    const saveBtn = document.getElementById('saveBtn');
+
+    const cleaned = cleanBodyText(inputEl.value);
+    saveBtn.disabled = cleaned.length === 0;
+
+    if (state.composerCat === 'auto') {
+      if (cleaned) {
+        const autoCat = catById(detectCategory(cleaned));
+        hintEl.textContent = '자동 → ' + (autoCat ? autoCat.name : '');
+      } else {
+        hintEl.textContent = '자동 분류 대기 중';
+      }
+    } else {
+      const picked = catById(state.composerCat);
+      hintEl.textContent = '분류 → ' + (picked ? picked.name : '');
+    }
+
+    chipsEl.innerHTML = '';
+    const autoBtn = document.createElement('button');
+    autoBtn.type = 'button';
+    autoBtn.className = 'chip' + (state.composerCat === 'auto' ? ' active' : '');
+    autoBtn.style.setProperty('--chip-color', '#CA3F2E');
+    autoBtn.textContent = '자동 분류';
+    autoBtn.addEventListener('click', () => { state.composerCat = 'auto'; renderComposer(); });
+    chipsEl.appendChild(autoBtn);
+
+    state.categories.forEach((cat, idx) => {
+      const col = resolveColor(cat, idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (state.composerCat === cat.id ? ' active' : '');
+      btn.style.setProperty('--chip-color', col);
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = col;
+      btn.appendChild(dot);
+      btn.appendChild(document.createTextNode(cat.name));
+      btn.addEventListener('click', () => { state.composerCat = cat.id; renderComposer(); });
+      chipsEl.appendChild(btn);
+    });
+  }
+
+  function renderFilters() {
+    const bar = document.getElementById('filterBar');
+    bar.innerHTML = '';
+    const mkBtn = (id, label, count, col) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filter-chip' + (state.activeFilter === id ? ' active' : '');
+      btn.style.setProperty('--chip-color', col || '#CA3F2E');
+      if (col) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = col;
+        btn.appendChild(dot);
+      }
+      btn.appendChild(document.createTextNode(label + ' '));
+      const c = document.createElement('span');
+      c.className = 'filter-count';
+      c.textContent = count;
+      btn.appendChild(c);
+      btn.addEventListener('click', () => {
+        state.activeFilter = id;
+        sSet(K_FILTER, id);
+        renderFilters();
+        renderOrders();
+      });
+      return btn;
+    };
+    bar.appendChild(mkBtn('all', '전체', state.orders.length, null));
+    state.categories.forEach((cat, idx) => {
+      const cnt = state.orders.filter(o => o.catId === cat.id).length;
+      bar.appendChild(mkBtn(cat.id, cat.name, cnt, resolveColor(cat, idx)));
+    });
+  }
+
+  function renderOrders() {
+    const container = document.getElementById('ordersContainer');
+    container.innerHTML = '';
+
+    const catsToShow = state.activeFilter === 'all'
+      ? state.categories
+      : state.categories.filter(c => c.id === state.activeFilter);
+
+    let totalShown = 0;
+
+    catsToShow.forEach((cat) => {
+      const catIdx = state.categories.findIndex(c => c.id === cat.id);
+      const col = resolveColor(cat, catIdx);
+      const items = state.orders.filter(o => o.catId === cat.id);
+      if (state.activeFilter === 'all' && items.length === 0) return;
+      totalShown += items.length;
+
+      const sec = document.createElement('section');
+      sec.className = 'section';
+      const head = document.createElement('div');
+      head.className = 'section-head';
+      head.innerHTML = `
+        <div class="section-title-wrap">
+          <span class="mini-eyes" style="background:${col}" aria-hidden="true"><span class="ey"></span><span class="ey"></span></span>
+          <h2 class="section-title"></h2>
+        </div>
+        <span class="section-count">${items.length}개</span>`;
+      head.querySelector('.section-title').textContent = cat.name;
+      sec.appendChild(head);
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = '아직 저장된 주문서가 없어요. 위 입력창에 문구를 적어 보세요!';
+        sec.appendChild(empty);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'card-grid';
+
+        items.forEach(order => {
+          const isSelected = order.id === state.selectedId;
+          const card = document.createElement('div');
+          card.className = 'order-card' + (isSelected ? ' selected' : '');
+          card.style.setProperty('--card-color', col);
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+          const band = document.createElement('div');
+          band.className = 'card-top-band';
+          card.appendChild(band);
+
+          const body = document.createElement('div');
+          body.className = 'card-body';
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del-btn';
+          del.setAttribute('aria-label', '이 문구 삭제');
+          del.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>';
+          del.addEventListener('click', (e) => { e.stopPropagation(); deleteOrder(order.id); });
+          del.addEventListener('keydown', (e) => { e.stopPropagation(); });
+          body.appendChild(del);
+
+          const p = document.createElement('p');
+          p.className = 'order-text';
+          p.textContent = order.text;
+          body.appendChild(p);
+
+          if (isSelected) {
+            const meta = document.createElement('div');
+            meta.className = 'order-meta';
+            const badge = document.createElement('span');
+            badge.className = 'selected-badge';
+            badge.textContent = '선택됨';
+            meta.appendChild(badge);
+            meta.appendChild(document.createTextNode('아래 버튼으로 복사하기'));
+            body.appendChild(meta);
+          }
+
+          card.appendChild(body);
+          const toggle = () => {
+            state.selectedId = (state.selectedId === order.id) ? '' : order.id;
+            saveSelectedOrder();
+            renderOrders();
+            renderBottomBar();
+          };
+          card.addEventListener('click', toggle);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+          grid.appendChild(card);
+        });
+        sec.appendChild(grid);
+      }
+      container.appendChild(sec);
+    });
+
+    if (totalShown === 0 && state.activeFilter === 'all') {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = '저장된 주문서가 없어요. 위 입력창에 자주 쓰는 문구를 추가해 보세요!';
+      container.appendChild(empty);
+    }
+  }
+
+  function renderCatMgr() {
+    const list = document.getElementById('catMgrList');
+    list.innerHTML = '';
+    state.categories.forEach((cat, idx) => {
+      const col = resolveColor(cat, idx);
+      const row = document.createElement('div');
+      row.className = 'cat-row';
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = col;
+      row.appendChild(dot);
+      const name = document.createElement('span');
+      name.className = 'cat-row-name';
+      name.textContent = cat.name;
+      row.appendChild(name);
+      const cnt = state.orders.filter(o => o.catId === cat.id).length;
+      const cntEl = document.createElement('span');
+      cntEl.className = 'cat-row-count';
+      cntEl.textContent = cnt + '개';
+      row.appendChild(cntEl);
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'cat-move-btn';
+      up.disabled = idx === 0;
+      up.setAttribute('aria-label', '위로 이동');
+      up.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-up"></use></svg>';
+      up.addEventListener('click', () => moveCategory(idx, -1));
+      row.appendChild(up);
+      const down = document.createElement('button');
+      down.type = 'button';
+      down.className = 'cat-move-btn';
+      down.disabled = idx === state.categories.length - 1;
+      down.setAttribute('aria-label', '아래로 이동');
+      down.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>';
+      down.addEventListener('click', () => moveCategory(idx, 1));
+      row.appendChild(down);
+      if (!cat.builtin) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'cat-move-btn cat-del-btn';
+        del.setAttribute('aria-label', '분류 삭제');
+        del.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>';
+        del.addEventListener('click', () => deleteCategory(cat.id));
+        row.appendChild(del);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function addOrder() {
+    const input = document.getElementById('orderInput');
+    const text = cleanBodyText(input.value);
+    if (!text) return;
+    const targetCatId = state.composerCat === 'auto' ? detectCategory(text) : state.composerCat;
+    const cat = catById(targetCatId);
+    const id = 'o-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    const order = { id, catId: cat.id, text };
+    state.orders.unshift(order);
+    store.set(K_ORDER_PREFIX + id, JSON.stringify(order));
+    saveOrderIds();
+    state.selectedId = id;
+    saveSelectedOrder();
+    input.value = '';
+    if (state.activeFilter !== 'all' && state.activeFilter !== cat.id) {
+      state.activeFilter = cat.id;
+      sSet(K_FILTER, cat.id);
+    }
+    renderComposer(); renderFilters(); renderOrders(); renderBottomBar();
+    showToast('「' + cat.name + '」에 추가했어요');
+  }
+
+  function deleteOrder(id) {
+    const idx = state.orders.findIndex(o => o.id === id);
+    if (idx < 0) return;
+    const [removed] = state.orders.splice(idx, 1);
+    store.remove(K_ORDER_PREFIX + id);
+    saveOrderIds();
+    const wasSelected = state.selectedId === id;
+    if (wasSelected) { state.selectedId = ''; saveSelectedOrder(); }
+    state.lastDeleted = { order: removed, idx, wasSelected };
+    renderFilters(); renderOrders(); renderBottomBar();
+    showToast('문구를 삭제했어요', true);
+  }
+
+  function undoDelete() {
+    if (!state.lastDeleted) return;
+    const { order, idx, wasSelected } = state.lastDeleted;
+    state.lastDeleted = null;
+    state.orders.splice(Math.min(idx, state.orders.length), 0, order);
+    store.set(K_ORDER_PREFIX + order.id, JSON.stringify(order));
+    saveOrderIds();
+    if (wasSelected) { state.selectedId = order.id; saveSelectedOrder(); }
+    document.getElementById('toast').classList.remove('show');
+    renderFilters(); renderOrders(); renderBottomBar();
+  }
+
+  function addCategory() {
+    const input = document.getElementById('newCatInput');
+    const name = cleanBodyText(input.value);
+    if (!name) return;
+    if (state.categories.some(c => c.name === name)) { showToast('이미 같은 이름의 분류가 있어요'); return; }
+    const id = 'c-' + Date.now().toString(36);
+    const dot = COLOR_POOL[state.categories.length % COLOR_POOL.length];
+    const cat = { id, name, dot, color: dot, builtin: false };
+    state.categories.push(cat);
+    store.set(K_CAT_PREFIX + id, JSON.stringify({ id, name, dot, builtin: false }));
+    saveCatOrder();
+    input.value = '';
+    renderCatMgr(); renderComposer(); renderFilters(); renderOrders();
+    showToast('「' + name + '」 분류를 추가했어요');
+  }
+
+  function moveCategory(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= state.categories.length) return;
+    const tmp = state.categories[idx];
+    state.categories[idx] = state.categories[target];
+    state.categories[target] = tmp;
+    saveCatOrder();
+    renderCatMgr(); renderComposer(); renderFilters(); renderOrders();
+  }
+
+  function deleteCategory(id) {
+    const idx = state.categories.findIndex(c => c.id === id);
+    if (idx < 0 || state.categories[idx].builtin) return;
+    const fallbackCat = state.categories.find(c => c.id === 'daily') || state.categories.find(c => c.id !== id);
+    if (!fallbackCat) return;
+    state.orders.forEach(o => {
+      if (o.catId === id) { o.catId = fallbackCat.id; store.set(K_ORDER_PREFIX + o.id, JSON.stringify(o)); }
+    });
+    state.categories.splice(idx, 1);
+    store.remove(K_CAT_PREFIX + id);
+    saveCatOrder();
+    if (state.activeFilter === id) { state.activeFilter = 'all'; sSet(K_FILTER, 'all'); }
+    if (state.composerCat === id) state.composerCat = 'auto';
+    renderCatMgr(); renderComposer(); renderFilters(); renderOrders(); renderBottomBar();
+    showToast('분류를 지웠어요 (카드는 ' + fallbackCat.name + '으로 이동)');
+  }
+
+  function bindEvents() {
+    document.getElementById('orderInput').addEventListener('input', renderComposer);
+    document.getElementById('saveBtn').addEventListener('click', addOrder);
+    document.getElementById('clearPickBtn').addEventListener('click', () => {
+      state.selectedId = ''; saveSelectedOrder(); renderOrders(); renderBottomBar();
+    });
+    document.getElementById('toastUndo').addEventListener('click', undoDelete);
+    document.getElementById('copyBtn').addEventListener('click', copySelectedOrder);
+
+    const overlay = document.getElementById('catOverlay');
+    document.getElementById('openCatMgr').addEventListener('click', () => {
+      renderCatMgr(); overlay.classList.add('open'); overlay.setAttribute('aria-hidden', 'false');
+    });
+    document.getElementById('closeCatMgr').addEventListener('click', () => {
+      overlay.classList.remove('open'); overlay.setAttribute('aria-hidden', 'true');
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) { overlay.classList.remove('open'); overlay.setAttribute('aria-hidden', 'true'); }
+    });
+    document.getElementById('addCatBtn').addEventListener('click', addCategory);
+    document.getElementById('newCatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addCategory(); }
+    });
+  }
+
+  loadData();
+  bindEvents();
+  renderComposer();
+  renderFilters();
+  renderOrders();
+  renderBottomBar();
+})();
+</script>
+</body>
+</html>

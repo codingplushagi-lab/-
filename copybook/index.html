@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>아침 필사 일력</title>
+<meta name="description" content="매일 아침 사자성어·좋은 글귀·책 속의 문장을 한 장씩 따라 쓰는 필사 일력 웹앱입니다.">
+<meta property="og:title" content="아침 필사 일력">
+<meta property="og:description" content="매일 아침 사자성어·좋은 글귀·책 속의 문장을 한 장씩 따라 쓰는 필사 일력 웹앱입니다.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#EBE4D5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/*
+ * Visual concept — three candidates considered:
+ *   1. Wooden-desk tear-off daily calendar (thick ivory rice paper, crimson date print, brass ring, ink seal stamp)
+ *   2. Deep indigo dawn window overlooking the sea (dark blue ground, gold serif text)
+ *   3. Burgundy leather fountain-pen notebook (oxblood cover, ruled cream spread)
+ *
+ * Chosen: 1. Morning tear-off daily calendar (아침 일력).
+ * Ground: warm sunlit paper (#EBE4D5) in light mode, lamp-lit walnut night paper (#151310) in dark mode.
+ * Structure: One sheet per morning holding three curated blocks in order —
+ *   (1) 사자성어 (hanja, reading, meaning),
+ *   (2) 좋은 글귀 (gentle morning reflection),
+ *   (3) 책 속의 문장 (passage with author & book title) —
+ * followed by a calm focus music bar (Satie piano / peaceful ambient) and a lined transcription sheet.
+ */
+
+:root {
+  --bg: #EBE4D5;
+  --paper: #FBF8F1;
+  --paper-alt: #F4EFE3;
+  --paper-edge: #E5DCCB;
+  --ink: #221F1A;
+  --ink-soft: #5E5649;
+  --ink-faint: #877E70;
+  --seal: #B44535;
+  --seal-soft: rgba(180, 69, 53, 0.11);
+  --brass: #B59254;
+  --brass-dark: #876832;
+  --rule: #DDD4C2;
+  --ok: #3B6E4C;
+  --ok-soft: rgba(59, 110, 76, 0.12);
+  --shadow: 0 10px 28px rgba(34, 31, 26, 0.08), 0 2px 6px rgba(34, 31, 26, 0.05);
+  --display-font: "Hahmlet", Georgia, serif;
+  --body-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --pen-font: "Nanum Pen", "Nanum Pen Script", "Hahmlet", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151310;
+    --paper: #221F1A;
+    --paper-alt: #2A2620;
+    --paper-edge: #38332B;
+    --ink: #EFE9DD;
+    --ink-soft: #B8AE9D;
+    --ink-faint: #8A8172;
+    --seal: #E0705E;
+    --seal-soft: rgba(224, 112, 94, 0.16);
+    --brass: #C8A565;
+    --brass-dark: #9D7D44;
+    --rule: #342F28;
+    --ok: #6FB585;
+    --ok-soft: rgba(111, 181, 133, 0.16);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body-font);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+}
+
+@media (min-width: 740px) {
+  .app {
+    max-width: 760px;
+    padding: 24px 28px 36px;
+  }
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streak-badge {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--seal);
+  background: var(--seal-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Navigation tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: rgba(128, 118, 100, 0.13);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  min-height: 44px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.tab-btn.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* Focus music bar */
+.music-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 12px rgba(34, 31, 26, 0.05);
+}
+
+.music-play-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  background: var(--seal);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.music-play-btn.playing {
+  background: var(--ok);
+}
+
+.music-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.music-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.music-eq.active {
+  opacity: 1;
+}
+
+.music-eq i {
+  width: 2px;
+  height: 4px;
+  background: var(--ok);
+  border-radius: 2px;
+  animation: eqPulse 0.9s infinite ease-in-out;
+}
+
+.music-eq i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.music-eq i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes eqPulse {
+  0%, 100% { height: 3px; }
+  50% { height: 10px; }
+}
+
+.track-toggle {
+  display: inline-flex;
+  background: rgba(128, 118, 100, 0.12);
+  padding: 3px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.track-btn {
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.track-btn.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Brass binder ring header above calendar sheet */
+.sheet-wrap {
+  position: relative;
+  margin-top: 10px;
+}
+
+.sheet-rings {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 46px;
+  margin-bottom: -14px;
+  pointer-events: none;
+}
+
+.ring {
+  width: 14px;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brass-dark), var(--brass), #E5C98A, var(--brass-dark));
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+/* Daily calendar sheet */
+.calendar-sheet {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 18px;
+  padding: 26px 20px 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.calendar-sheet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--seal), #CE6755);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--rule);
+}
+
+.date-block {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.date-day {
+  font-family: var(--display-font);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--seal);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.date-ym {
+  font-family: var(--display-font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-weekday {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+}
+
+.icon-btn:hover {
+  background: rgba(128, 118, 100, 0.1);
+}
+
+.icon-btn.liked {
+  color: var(--seal);
+}
+
+.today-chip {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--seal);
+  border: 1px solid var(--seal);
+}
+
+/* Three structured reading blocks inside the sheet */
+.daily-sections {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 0 16px;
+}
+
+.daily-block {
+  position: relative;
+  background: var(--paper-alt);
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 14px;
+  padding: 15px 16px;
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.daily-block.selected {
+  border-color: var(--seal);
+  background: var(--paper);
+}
+
+.block-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.block-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--seal);
+}
+
+.block-pick-state {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+.daily-block.selected .block-pick-state {
+  color: var(--seal);
+}
+
+/* Idiom (사자성어) block */
+.idiom-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.idiom-hanja {
+  font-family: var(--display-font);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.idiom-reading {
+  font-family: var(--display-font);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--seal);
+}
+
+.idiom-meaning {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  word-break: keep-all;
+}
+
+/* Good quote & book passage text */
+.block-quote {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: 19px;
+  line-height: 1.65;
+  font-weight: 500;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.book-meta {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-align: right;
+  font-weight: 500;
+}
+
+.book-meta strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Seal stamp shown when done */
+.done-stamp {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 74px;
+  height: 74px;
+  border: 3px solid var(--seal);
+  border-radius: 50%;
+  color: var(--seal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display-font);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.15;
+  transform: rotate(-12deg) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.22s ease;
+  background: rgba(251, 248, 241, 0.9);
+  z-index: 3;
+}
+
+@media (prefers-color-scheme: dark) {
+  .done-stamp {
+    background: rgba(34, 31, 26, 0.9);
+  }
+}
+
+.done-stamp.visible {
+  opacity: 0.94;
+  transform: rotate(-12deg) scale(1);
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pill-btn {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--paper-edge);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pill-btn:hover {
+  background: rgba(128, 118, 100, 0.08);
+}
+
+/* Writing sheet */
+.copy-panel {
+  margin-top: 16px;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: 0 4px 16px rgba(34, 31, 26, 0.05);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.font-toggle {
+  display: inline-flex;
+  background: rgba(128, 118, 100, 0.12);
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.font-opt {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.font-opt.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Mode selector: idiom / quote / book / all */
+.target-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.target-chip {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--paper-edge);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.target-chip.active {
+  border-color: var(--seal);
+  background: var(--seal-soft);
+  color: var(--seal);
+}
+
+.target-preview {
+  background: var(--paper-alt);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-family: var(--display-font);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+  word-break: keep-all;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 7px;
+  background: var(--rule);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--seal);
+  border-radius: 999px;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.progress-fill.complete {
+  background: var(--ok);
+}
+
+.progress-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.copy-textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 14px 14px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 12px;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 35px,
+    var(--rule) 35px,
+    var(--rule) 36px
+  );
+  background-position: 0 12px;
+  font-size: 18px;
+  line-height: 36px;
+  resize: vertical;
+  outline: none;
+  color: var(--ink);
+}
+
+.copy-textarea.pen {
+  font-family: var(--pen-font);
+  font-size: 25px;
+  line-height: 36px;
+}
+
+.copy-textarea:focus {
+  border-color: var(--seal);
+}
+
+.memo-label {
+  display: block;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.memo-input {
+  width: 100%;
+  min-height: 68px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.memo-input:focus {
+  border-color: var(--seal);
+}
+
+.photo-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+}
+
+.photo-preview-wrap {
+  position: relative;
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--paper-edge);
+  display: none;
+}
+
+.photo-preview-wrap.has-photo {
+  display: block;
+}
+
+.photo-preview-wrap img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  display: block;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.photo-remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: rgba(25, 23, 20, 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 12px;
+}
+
+.primary-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.primary-btn {
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--seal);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primary-btn.done {
+  background: var(--ok);
+}
+
+.secondary-btn {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--paper-edge);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Archive & Calendar View */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: var(--display-font);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--seal);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.cal-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 18px;
+  padding: 16px 14px;
+  margin-bottom: 16px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cal-month {
+  font-family: var(--display-font);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.cal-dow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  padding: 4px 0;
+}
+
+.cal-cell {
+  min-height: 44px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-cell.empty {
+  pointer-events: none;
+}
+
+.cal-cell.today {
+  border: 1.5px solid var(--seal);
+  font-weight: 700;
+}
+
+.cal-cell.done::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--seal);
+  margin-top: 2px;
+}
+
+.cal-cell.selected {
+  background: var(--seal-soft);
+}
+
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entry-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
+  padding: 15px 16px;
+  text-align: left;
+  width: 100%;
+}
+
+.entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.entry-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--seal);
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-quote {
+  font-family: var(--display-font);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.entry-memo {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+}
+
+.entry-source {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.empty-state {
+  background: var(--paper);
+  border: 1px dashed var(--paper-edge);
+  border-radius: 16px;
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* Custom quote composer */
+.composer-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.composer-card summary {
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.composer-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.composer-fields {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+  outline: none;
+}
+
+.text-input:focus {
+  border-color: var(--seal);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 30;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.foot-link {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.foot-link p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.glyph {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<!-- 일반 웹 브라우저용 인라인 SVG 아이콘 정의 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-play" viewBox="0 0 24 24">
+      <path d="M8 5.2 19 12 8 18.8V5.2z"/>
+    </symbol>
+    <symbol id="glyph-pause" viewBox="0 0 24 24">
+      <path d="M9 5.5v13M15 5.5v13"/>
+    </symbol>
+    <symbol id="glyph-chevron-left" viewBox="0 0 24 24">
+      <path d="M15 6l-6 6 6 6"/>
+    </symbol>
+    <symbol id="glyph-chevron-right" viewBox="0 0 24 24">
+      <path d="M9 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="glyph-heart" viewBox="0 0 24 24">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+    </symbol>
+    <symbol id="glyph-repeat" viewBox="0 0 24 24">
+      <path d="m17 2 4 4-4 4"/>
+      <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+      <path d="m7 22-4-4 4-4"/>
+      <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+    </symbol>
+    <symbol id="glyph-download" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <path d="M7 10l5 5 5-5"/>
+      <path d="M12 15V3"/>
+    </symbol>
+    <symbol id="glyph-camera" viewBox="0 0 24 24">
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+      <circle cx="12" cy="13" r="3"/>
+    </symbol>
+    <symbol id="glyph-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>아침 필사 일력</h1>
+    </div>
+    <div class="streak-badge" id="streakBadge">연속 0일</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="today" role="tab" aria-selected="true">오늘</button>
+    <button class="tab-btn" data-tab="archive" role="tab" aria-selected="false">모아보기</button>
+    <button class="tab-btn" data-tab="likes" role="tab" aria-selected="false">좋아요</button>
+  </nav>
+
+  <!-- TODAY VIEW -->
+  <section class="view active" id="view-today">
+    <!-- Calm focus music player -->
+    <div class="music-bar" aria-label="집중 음악 재생">
+      <button class="music-play-btn" id="musicPlayBtn" aria-label="음악 재생">
+        <svg class="glyph" id="musicIcon" aria-hidden="true"><use href="#glyph-play"></use></svg>
+      </button>
+      <div class="music-info">
+        <div class="music-title" id="musicTitle">차분한 피아노 (사티)</div>
+        <div class="music-sub">
+          <span class="music-eq" id="musicEq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="musicStatus">글 쓸 때 틀어 두세요</span>
+        </div>
+      </div>
+      <div class="track-toggle" role="group" aria-label="곡 선택">
+        <button class="track-btn active" data-track="satie">피아노</button>
+        <button class="track-btn" data-track="peaceful">연주곡</button>
+      </div>
+    </div>
+
+    <div class="sheet-wrap">
+      <div class="sheet-rings" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="ring"></div>
+      </div>
+
+      <article class="calendar-sheet">
+        <div class="sheet-head">
+          <div class="date-block">
+            <div class="date-day" id="dateDay">24</div>
+            <div class="date-meta">
+              <div class="date-ym" id="dateYM">2026년 12월</div>
+              <div class="date-weekday" id="dateWeekday">목요일</div>
+            </div>
+          </div>
+
+          <div class="date-nav">
+            <button class="icon-btn" id="prevDayBtn" aria-label="이전 날짜">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+            </button>
+            <button class="today-chip" id="goTodayBtn" style="display:none;">오늘</button>
+            <button class="icon-btn" id="nextDayBtn" aria-label="다음 날짜">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="daily-sections">
+          <!-- 1. 사자성어 -->
+          <button class="daily-block" data-target="idiom" id="blockIdiom">
+            <div class="block-top">
+              <span class="block-tag">① 오늘의 사자성어</span>
+              <span class="block-pick-state" id="pickStateIdiom">눌러서 필사</span>
+            </div>
+            <div class="idiom-row">
+              <span class="idiom-hanja" id="idiomHanja"></span>
+              <span class="idiom-reading" id="idiomReading"></span>
+            </div>
+            <p class="idiom-meaning" id="idiomMeaning"></p>
+          </button>
+
+          <!-- 2. 좋은 글귀 -->
+          <button class="daily-block" data-target="quote" id="blockQuote">
+            <div class="block-top">
+              <span class="block-tag">② 오늘의 좋은 글귀</span>
+              <span class="block-pick-state" id="pickStateQuote">눌러서 필사</span>
+            </div>
+            <p class="block-quote" id="goodQuoteText"></p>
+          </button>
+
+          <!-- 3. 책 속의 문장 -->
+          <button class="daily-block selected" data-target="book" id="blockBook">
+            <div class="block-top">
+              <span class="block-tag">③ 책 속의 문장</span>
+              <span class="block-pick-state" id="pickStateBook">필사 중</span>
+            </div>
+            <p class="block-quote" id="bookText"></p>
+            <div class="book-meta" id="bookMeta"></div>
+          </button>
+
+          <div class="done-stamp" id="doneStamp" aria-hidden="true">
+            <span>필사</span>
+            <span>완료</span>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <div class="action-group">
+            <button class="icon-btn" id="likeBtn" aria-label="오늘의 글귀 좋아요">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-heart"></use></svg>
+            </button>
+            <button class="pill-btn" id="shuffleBtn">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
+              <span>다른 조합</span>
+            </button>
+          </div>
+          <button class="pill-btn" id="saveCardBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            <span>엽서 저장</span>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <div class="copy-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">따라 쓰기</h2>
+        <div class="font-toggle" role="group" aria-label="글꼴 선택">
+          <button class="font-opt active" data-font="plain">고딕</button>
+          <button class="font-opt" data-font="pen">손글씨</button>
+        </div>
+      </div>
+
+      <div class="target-chips" role="group" aria-label="필사할 항목 선택">
+        <button class="target-chip" data-target="idiom">사자성어</button>
+        <button class="target-chip" data-target="quote">좋은 글귀</button>
+        <button class="target-chip active" data-target="book">책 속의 문장</button>
+        <button class="target-chip" data-target="all">세 가지 모두</button>
+      </div>
+
+      <div class="target-preview" id="targetPreview"></div>
+
+      <div class="progress-row">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">0%</div>
+      </div>
+
+      <textarea class="copy-textarea" id="copyInput" placeholder="위의 문장을 천천히 따라 적어 보세요."></textarea>
+
+      <label class="memo-label" for="memoInput">오늘의 짧은 생각 (선택)</label>
+      <textarea class="memo-input" id="memoInput" placeholder="마음에 남은 단어나 오늘의 다짐을 남겨 보세요."></textarea>
+
+      <div class="photo-box">
+        <input class="hidden-input" type="file" id="photoInput" accept="image/*">
+        <button class="pill-btn" id="photoBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-camera"></use></svg>
+          <span>종이 손글씨 사진 올리기</span>
+        </button>
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <img id="photoPreview" alt="업로드한 손글씨 사진">
+          <button class="photo-remove-btn" id="photoRemoveBtn">삭제</button>
+        </div>
+      </div>
+
+      <div class="primary-row">
+        <button class="primary-btn" id="completeBtn">필사 완료 도장 찍기</button>
+        <button class="secondary-btn" id="clearBtn">비우기</button>
+      </div>
+    </div>
+
+    <div class="foot-link">
+      <p>오늘의 사자성어·좋은 글귀·책 속의 문장은 날짜마다 새로 바뀝니다. 필사 기록은 이 브라우저에만 저장됩니다.</p>
+    </div>
+  </section>
+
+  <!-- ARCHIVE VIEW -->
+  <section class="view" id="view-archive">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">완료한 날</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statStreak">0</div>
+        <div class="stat-label">연속 일수</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statMonth">0</div>
+        <div class="stat-label">이번 달</div>
+      </div>
+    </div>
+
+    <div class="cal-card">
+      <div class="cal-header">
+        <button class="icon-btn" id="calPrevBtn" aria-label="이전 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="cal-month" id="calMonthLabel">2026년 12월</div>
+        <button class="icon-btn" id="calNextBtn" aria-label="다음 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="entry-list" id="archiveList"></div>
+  </section>
+
+  <!-- LIKES & CUSTOM QUOTES VIEW -->
+  <section class="view" id="view-likes">
+    <details class="composer-card" id="composerDetails">
+      <summary>
+        <span>내가 찾은 책 속 문장 직접 담기</span>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </summary>
+      <div class="composer-fields">
+        <textarea class="memo-input" id="customTextInput" placeholder="책에서 만난 좋은 문장을 적어 주세요."></textarea>
+        <input class="text-input" id="customAuthorInput" type="text" placeholder="작가 이름">
+        <input class="text-input" id="customBookInput" type="text" placeholder="책 제목">
+        <button class="primary-btn" id="addCustomBtn">내 책 문장으로 추가하기</button>
+      </div>
+    </details>
+
+    <div class="entry-list" id="likesList"></div>
+  </section>
+</div>
+
+<audio id="bgmAudio" loop preload="none" src="satie.mp3"></audio>
+<div class="toast" id="toast"></div>
+
+<script>
+// 1. 사자성어 (한자 · 독음 · 쉬운 뜻)
+const IDIOMS = [
+  { hanja: "溫故知新", reading: "온고지신", meaning: "옛것을 익히고 그것을 통해 새것을 안다는 뜻이에요." },
+  { hanja: "水滴穿石", reading: "수적천석", meaning: "떨어지는 물방울이 바위를 뚫듯, 작은 노력도 꾸준히 쌓이면 큰 일을 이룬다는 뜻이에요." },
+  { hanja: "初志一貫", reading: "초지일관", meaning: "처음에 세운 뜻을 끝까지 변함없이 지켜 나간다는 뜻이에요." },
+  { hanja: "日新又日新", reading: "일신우일신", meaning: "날로 새로워지고 또 날로 새로워진다는 뜻이에요." },
+  { hanja: "愚公移山", reading: "우공이산", meaning: "남이 보기엔 어리석어도 한 우물을 꾸준히 파면 큰 산도 옮길 수 있다는 뜻이에요." },
+  { hanja: "誠心誠意", reading: "성심성의", meaning: "진실하고 정성스러운 마음으로 정성을 다한다는 뜻이에요." },
+  { hanja: "克己復禮", reading: "극기복례", meaning: "자신의 지나친 욕심을 이겨 내고 바른 도리로 돌아간다는 뜻이에요." },
+  { hanja: "事必歸正", reading: "사필귀정", meaning: "모든 일은 결국 반드시 바른길로 돌아간다는 뜻이에요." },
+  { hanja: "學而時習", reading: "학이시습", meaning: "배우고 때때로 익히면 또한 기쁘지 아니한가 하는 뜻이에요." },
+  { hanja: "結者解之", reading: "결자해지", meaning: "자기가 저지른 일은 자기가 스스로 해결해야 한다는 뜻이에요." },
+  { hanja: "逆地思之", reading: "역지사지", meaning: "처지를 바꾸어 상대방의 입장에서 생각해 본다는 뜻이에요." },
+  { hanja: "苦盡甘來", reading: "고진감래", meaning: "고생 끝에 낙이 온다는 뜻이에요." },
+  { hanja: "盡人事待天命", reading: "진인사대천명", meaning: "사람으로서 할 일을 다한 뒤에는 하늘의 뜻을 조용히 기다린다는 뜻이에요." },
+  { hanja: "知彼知己", reading: "지피지기", meaning: "상대를 알고 나를 알면 위태롭지 않다는 뜻이에요." },
+  { hanja: "塞翁之馬", reading: "새옹지마", meaning: "인생의 길흉화복은 변화가 많아 미리 헤아리기 어렵다는 뜻이에요." },
+  { hanja: "自强不息", reading: "자강불식", meaning: "스스로 힘쓰고 끊임없이 정진하며 쉬지 않는다는 뜻이에요." },
+  { hanja: "磨斧作針", reading: "마부작침", meaning: "도끼를 갈아 바늘을 만들듯, 꾸준히 노력하면 이루지 못할 일이 없다는 뜻이에요." },
+  { hanja: "大器晩成", reading: "대기만성", meaning: "큰 그릇은 늦게 이루어지듯, 큰사람은 오랜 노력 끝에 완성된다는 뜻이에요." },
+  { hanja: "浩然之氣", reading: "호연지기", meaning: "하늘과 땅 사이에 가득 찬 크고 바르고 당당한 기운을 뜻해요." },
+  { hanja: "過猶不及", reading: "과유불급", meaning: "정도가 지나친 것은 모자란 것과 같아 알맞은 균형이 좋다는 뜻이에요." },
+  { hanja: "實事求是", reading: "실사구시", meaning: "사실에 바탕을 두고 진리를 탐구한다는 뜻이에요." },
+  { hanja: "百折不屈", reading: "백절불굴", meaning: "백 번 꺾여도 끝내 굴하지 않는 단단한 의지를 뜻해요." },
+  { hanja: "靑出於藍", reading: "청출어람", meaning: "제자가 스승보다 더 나아진다는 뜻이에요." },
+  { hanja: "厚德載物", reading: "후덕재물", meaning: "두터운 덕으로 만물을 넓게 품고 받아들인다는 뜻이에요." }
+];
+
+// 2. 아침 좋은 글귀
+const GOOD_QUOTES = [
+  "서두르지 않아도 괜찮다. 오늘 몫의 작은 한 걸음이면 충분하다.",
+  "창문을 열고 깊은 숨을 들이마시는 일, 그것이 오늘을 맞는 첫 번째 인사다.",
+  "어제의 아쉬움은 어제에 두고, 오늘의 햇빛에는 새 마음을 놓는다.",
+  "감사하는 마음으로 바라보면 평범한 하루도 선물처럼 빛난다.",
+  "좋은 문장 하나를 베껴 쓰는 시간은 마음을 정갈하게 빗질하는 시간이다.",
+  "완벽한 하루보다 다정한 하루가 오래 남는다.",
+  "바쁜 날일수록 잠시 멈춰 숨 고르는 오 분이 하루를 지켜 준다.",
+  "잘하지 못한 날에도 괜찮다고 말해 주는 사람, 그 첫 번째가 나였으면 좋겠다.",
+  "비교하지 않을 때 비로소 내 계절의 꽃이 눈에 들어온다.",
+  "매일 아침 백지를 펼치듯, 오늘도 새롭게 써 내려가면 된다.",
+  "손끝으로 글자를 따라가다 보면 복잡하던 마음이 조용히 제자리를 찾는다.",
+  "오늘 내가 건넨 다정한 말 한마디가 누군가의 하루를 데운다.",
+  "한 걸음 늦어도 꽃은 제 철에 반드시 핀다.",
+  "조용히 쌓인 성실함은 시간이 흐른 뒤 가장 단단한 힘이 된다.",
+  "오늘의 나를 아끼는 일은 내일의 나를 응원하는 가장 확실한 방법이다.",
+  "작은 친절은 세상을 움직이는 가장 조용한 빛이다.",
+  "따뜻한 차 한 잔처럼 천천히 퍼지는 여유를 닮고 싶다.",
+  "마음이 고요하면 일상의 작은 기쁨도 선명하게 들린다.",
+  "모르는 것을 솔직히 인정할 때 진짜 배움이 시작된다.",
+  "아침에 고른 좋은 생각 하나가 저녁까지 내 곁의 든든한 동행이 된다.",
+  "행복은 멀리 있는 보물이 아니라 오늘 내가 선택한 태도 속에 있다.",
+  "어두운 밤이 있어야 별이 가장 선명하게 빛난다.",
+  "조급한 마음은 내려놓고, 오늘 할 수 있는 한 가지에 정성을 다하자.",
+  "오늘 하루도 나를 위한 다정한 문장으로 시작해 보자."
+];
+
+// 3. 책 속의 문장 (작가 · 책 제목 포함)
+const BOOK_QUOTES = [
+  { id: "b01", text: "천 리 길도 한 걸음부터 시작된다.", author: "노자", book: "도덕경" },
+  { id: "b02", text: "가장 중요한 것은 눈에 보이지 않는다. 마음으로 보아야 잘 볼 수 있다.", author: "생텍쥐페리", book: "어린 왕자" },
+  { id: "b03", text: "배우고 때때로 익히면 또한 기쁘지 아니한가.", author: "공자", book: "논어" },
+  { id: "b04", text: "우리가 살고 있는 이 세상은 마음이 어떤 색으로 바라보느냐에 따라 달라진다.", author: "마르쿠스 아우렐리우스", book: "명상록" },
+  { id: "b05", text: "새는 알에서 나오려고 투쟁한다. 알은 세계다.", author: "헤르만 헤세", book: "데미안" },
+  { id: "b06", text: "행복한 가정은 모두 비슷한 이유로 행복하지만, 불행한 가정은 저마다의 이유로 불행하다.", author: "레프 톨스토이", book: "안나 카레니나" },
+  { id: "b07", text: "가장 소중한 것은 지금 이 순간, 바로 곁에 있는 사람에게 최선을 다하는 일이다.", author: "레프 톨스토이", book: "세 가지 질문" },
+  { id: "b08", text: "나는 숲으로 들어갔다. 인생을 의도적으로 살아 보고 싶었기 때문이다.", author: "헨리 데이비드 소로", book: "월든" },
+  { id: "b09", text: "삶이 짧은 것이 아니라, 우리가 삶을 많이 낭비하는 것이다.", author: "세네카", book: "인생의 짧음에 대하여" },
+  { id: "b10", text: "진정한 발견의 여행은 새로운 풍경을 찾는 것이 아니라 새로운 눈을 갖는 데 있다.", author: "마르셀 프루스트", book: "잃어버린 시간을 찾아서" },
+  { id: "b11", text: "사람은 자기 자신에게 돌아갈 때 가장 강한 힘을 얻는다.", author: "에리히 프롬", book: "사랑의 기술" },
+  { id: "b12", text: "남이 나를 알아주지 않는다고 성내지 않음이 또한 군자가 아닌가.", author: "공자", book: "논어" },
+  { id: "b13", text: "자신이 어떤 사람인지 아는 것은 지혜의 시작이다.", author: "아리스토텔레스", book: "니코마코스 윤리학" },
+  { id: "b14", text: "최고의 선은 물과 같다. 물은 만물을 이롭게 하면서도 다투지 않는다.", author: "노자", book: "도덕경" },
+  { id: "b15", text: "간절히 원하면 온 우주가 나서서 도와준다.", author: "파울로 코엘료", book: "연금술사" },
+  { id: "b16", text: "너의 장미꽃이 그토록 소중한 것은, 네가 그 꽃을 위해 들인 시간 때문이야.", author: "생텍쥐페리", book: "어린 왕자" },
+  { id: "b17", text: "허물을 고치는 데 꺼리지 말아야 한다.", author: "공자", book: "논어" },
+  { id: "b18", text: "행복은 우리 밖에서 얻는 것이 아니라 우리 안에서 만들어 가는 것이다.", author: "마르쿠스 아우렐리우스", book: "명상록" },
+  { id: "b19", text: "인간은 생각하는 갈대다.", author: "블레즈 파스칼", book: "팡세" },
+  { id: "b20", text: "가진 것이 적어서 가난한 것이 아니라, 더 많이 탐내기에 가난한 것이다.", author: "세네카", book: "도덕 서한집" },
+  { id: "b21", text: "사람은 오직 마음으로만 올바르게 볼 수 있다.", author: "생텍쥐페리", book: "어린 왕자" },
+  { id: "b22", text: "아침에 도를 들으면 저녁에 죽어도 좋다.", author: "공자", book: "논어" },
+  { id: "b23", text: "부드러운 것이 단단한 것을 이기고, 약한 것이 강한 것을 이긴다.", author: "노자", book: "도덕경" },
+  { id: "b24", text: "오늘을 붙잡아라. 내일은 최대한 덜 믿어라.", author: "호라티우스", book: "송시집" }
+];
+
+const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+const WEEKDAYS_SHORT = ["일", "월", "화", "수", "목", "금", "토"];
+
+const TRACKS = {
+  satie: { src: "satie.mp3", title: "차분한 피아노 (사티)", sub: "느리고 여유로운 클래식 선율" },
+  peaceful: { src: "peaceful.mp3", title: "잔잔한 아침 연주곡", sub: "글쓰기에 집중되는 고요한 선율" }
+};
+
+const KEY_CUSTOM_INDEX = "mc_custom_book_ids";
+const KEY_FONT_PREF = "mc_font_pref";
+const KEY_TRACK_PREF = "mc_track_pref";
+
+const state = {
+  selectedDate: toDateKey(new Date()),
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  activeTab: "today",
+  target: "book", // idiom | quote | book | all
+  currentTrack: localStorage.getItem(KEY_TRACK_PREF) || "satie"
+};
+
+function toDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function parseDateKey(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addDays(key, delta) {
+  const dt = parseDateKey(key);
+  dt.setDate(dt.getDate() + delta);
+  return toDateKey(dt);
+}
+
+function dayIndexFromKey(key) {
+  const dt = parseDateKey(key);
+  const start = new Date(2026, 0, 1);
+  return Math.floor((dt - start) / 86400000);
+}
+
+function getCustomIds() {
+  try {
+    const raw = localStorage.getItem(KEY_CUSTOM_INDEX);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function getAllBookQuotes() {
+  const ids = getCustomIds();
+  const customs = [];
+  for (const id of ids) {
+    try {
+      const raw = localStorage.getItem(`mc_cbook_${id}`);
+      if (raw) customs.push(JSON.parse(raw));
+    } catch {}
+  }
+  return [...BOOK_QUOTES, ...customs];
+}
+
+function getOffset(dateKey) {
+  return Number(localStorage.getItem(`mc_off_${dateKey}`) || "0");
+}
+
+function getSetForDate(dateKey) {
+  const base = dayIndexFromKey(dateKey) + getOffset(dateKey);
+  const books = getAllBookQuotes();
+  const idiom = IDIOMS[((base % IDIOMS.length) + IDIOMS.length) % IDIOMS.length];
+  const quote = GOOD_QUOTES[((base % GOOD_QUOTES.length) + GOOD_QUOTES.length) % GOOD_QUOTES.length];
+  const book = books[((base % books.length) + books.length) % books.length];
+  return { idiom, quote, book };
+}
+
+function getTargetText(set, target) {
+  if (target === "idiom") return `${set.idiom.hanja} (${set.idiom.reading}) — ${set.idiom.meaning}`;
+  if (target === "quote") return set.quote;
+  if (target === "all") return `${set.idiom.hanja}(${set.idiom.reading})\n${set.quote}\n${set.book.text}`;
+  return set.book.text;
+}
+
+function getEntry(dateKey) {
+  try {
+    const raw = localStorage.getItem(`mc_entry2_${dateKey}`);
+    return raw ? JSON.parse(raw) : { text: "", memo: "", done: false, target: "book", bookId: "" };
+  } catch {
+    return { text: "", memo: "", done: false, target: "book", bookId: "" };
+  }
+}
+
+function saveEntry(dateKey, entry) {
+  localStorage.setItem(`mc_entry2_${dateKey}`, JSON.stringify(entry));
+}
+
+function getPhoto(dateKey) {
+  return localStorage.getItem(`mc_photo_${dateKey}`) || "";
+}
+
+function setPhoto(dateKey, dataUrl) {
+  try {
+    if (dataUrl) {
+      localStorage.setItem(`mc_photo_${dateKey}`, dataUrl);
+    } else {
+      localStorage.removeItem(`mc_photo_${dateKey}`);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isLiked(bookId) {
+  return localStorage.getItem(`mc_like_${bookId}`) === "1";
+}
+
+function setLiked(bookId, liked) {
+  if (liked) {
+    localStorage.setItem(`mc_like_${bookId}`, "1");
+  } else {
+    localStorage.removeItem(`mc_like_${bookId}`);
+  }
+}
+
+function getAllDoneDateKeys() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("mc_entry2_")) {
+      try {
+        const val = JSON.parse(localStorage.getItem(k));
+        if (val && val.done) {
+          keys.push(k.replace("mc_entry2_", ""));
+        }
+      } catch {}
+    }
+  }
+  keys.sort();
+  return keys;
+}
+
+function calcStreak() {
+  const doneSet = new Set(getAllDoneDateKeys());
+  const todayKey = toDateKey(new Date());
+  let cursor = doneSet.has(todayKey) ? todayKey : addDays(todayKey, -1);
+  let count = 0;
+  while (doneSet.has(cursor)) {
+    count++;
+    cursor = addDays(cursor, -1);
+  }
+  return count;
+}
+
+function normalizeForMatch(s) {
+  return (s || "").replace(/[\s,.·'"`“”‘’『』()!?~—-]/g, "");
+}
+
+function calcProgress(target, typed) {
+  const t = normalizeForMatch(target);
+  const u = normalizeForMatch(typed);
+  if (!t.length || !u.length) return 0;
+  let matched = 0;
+  for (let i = 0; i < Math.min(t.length, u.length); i++) {
+    if (t[i] === u[i]) matched++;
+  }
+  return Math.min(100, Math.round((matched / t.length) * 100));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function renderStreak() {
+  document.getElementById("streakBadge").textContent = `연속 ${calcStreak()}일`;
+}
+
+function syncTargetSelectionUI() {
+  const map = {
+    idiom: ["blockIdiom", "pickStateIdiom"],
+    quote: ["blockQuote", "pickStateQuote"],
+    book: ["blockBook", "pickStateBook"]
+  };
+  for (const key of Object.keys(map)) {
+    const [blockId, stateId] = map[key];
+    const selected = state.target === key || state.target === "all";
+    document.getElementById(blockId).classList.toggle("selected", selected);
+    document.getElementById(stateId).textContent = selected ? "필사 중" : "눌러서 필사";
+  }
+  document.querySelectorAll(".target-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.target === state.target);
+  });
+}
+
+function renderToday() {
+  const dt = parseDateKey(state.selectedDate);
+  const todayKey = toDateKey(new Date());
+  const set = getSetForDate(state.selectedDate);
+  const entry = getEntry(state.selectedDate);
+  const photo = getPhoto(state.selectedDate);
+
+  document.getElementById("dateDay").textContent = String(dt.getDate());
+  document.getElementById("dateYM").textContent = `${dt.getFullYear()}년 ${dt.getMonth() + 1}월`;
+  document.getElementById("dateWeekday").textContent = WEEKDAYS[dt.getDay()];
+  document.getElementById("goTodayBtn").style.display = state.selectedDate === todayKey ? "none" : "inline-flex";
+
+  // 1. 사자성어
+  document.getElementById("idiomHanja").textContent = set.idiom.hanja;
+  document.getElementById("idiomReading").textContent = set.idiom.reading;
+  document.getElementById("idiomMeaning").textContent = set.idiom.meaning;
+
+  // 2. 좋은 글귀
+  document.getElementById("goodQuoteText").textContent = set.quote;
+
+  // 3. 책 속의 문장 (작가 · 책 제목)
+  document.getElementById("bookText").textContent = set.book.text;
+  document.getElementById("bookMeta").innerHTML = `— <strong>${escapeHtml(set.book.author)}</strong>, 『${escapeHtml(set.book.book)}』`;
+
+  document.getElementById("likeBtn").classList.toggle("liked", isLiked(set.book.id));
+
+  syncTargetSelectionUI();
+  const targetStr = getTargetText(set, state.target);
+  document.getElementById("targetPreview").textContent = targetStr;
+
+  const copyInput = document.getElementById("copyInput");
+  const memoInput = document.getElementById("memoInput");
+  copyInput.value = entry.text || "";
+  memoInput.value = entry.memo || "";
+
+  updateProgress(targetStr, copyInput.value);
+
+  const stamp = document.getElementById("doneStamp");
+  const completeBtn = document.getElementById("completeBtn");
+  stamp.classList.toggle("visible", !!entry.done);
+  completeBtn.classList.toggle("done", !!entry.done);
+  completeBtn.textContent = entry.done ? "필사 완료됨" : "필사 완료 도장 찍기";
+
+  const wrap = document.getElementById("photoPreviewWrap");
+  const img = document.getElementById("photoPreview");
+  if (photo) {
+    img.src = photo;
+    wrap.classList.add("has-photo");
+  } else {
+    img.removeAttribute("src");
+    wrap.classList.remove("has-photo");
+  }
+
+  renderStreak();
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateProgress(targetText, typedText) {
+  const pct = calcProgress(targetText, typedText);
+  const fill = document.getElementById("progressFill");
+  const label = document.getElementById("progressLabel");
+  fill.style.width = `${pct}%`;
+  fill.classList.toggle("complete", pct >= 100);
+  label.textContent = pct >= 100 ? "100% 완성!" : `${pct}%`;
+}
+
+function persistDraft() {
+  const set = getSetForDate(state.selectedDate);
+  const prev = getEntry(state.selectedDate);
+  saveEntry(state.selectedDate, {
+    ...prev,
+    text: document.getElementById("copyInput").value,
+    memo: document.getElementById("memoInput").value,
+    target: state.target,
+    bookId: set.book.id
+  });
+}
+
+function renderArchive() {
+  const doneKeys = getAllDoneDateKeys();
+  const doneSet = new Set(doneKeys);
+  const streak = calcStreak();
+  const ymPrefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}`;
+  const monthCount = doneKeys.filter(k => k.startsWith(ymPrefix)).length;
+
+  document.getElementById("statTotal").textContent = String(doneKeys.length);
+  document.getElementById("statStreak").textContent = String(streak);
+  document.getElementById("statMonth").textContent = String(monthCount);
+  document.getElementById("calMonthLabel").textContent = `${state.calYear}년 ${state.calMonth + 1}월`;
+
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+  for (const dow of WEEKDAYS_SHORT) {
+    const d = document.createElement("div");
+    d.className = "cal-dow";
+    d.textContent = dow;
+    grid.appendChild(d);
+  }
+
+  const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+  const lastDate = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+  const todayKey = toDateKey(new Date());
+
+  for (let i = 0; i < firstDay; i++) {
+    const blank = document.createElement("div");
+    blank.className = "cal-cell empty";
+    grid.appendChild(blank);
+  }
+
+  for (let day = 1; day <= lastDate; day++) {
+    const key = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const cell = document.createElement("button");
+    cell.className = "cal-cell";
+    if (key === todayKey) cell.classList.add("today");
+    if (doneSet.has(key)) cell.classList.add("done");
+    if (key === state.selectedDate) cell.classList.add("selected");
+    cell.textContent = String(day);
+    cell.addEventListener("click", () => {
+      state.selectedDate = key;
+      switchTab("today");
+    });
+    grid.appendChild(cell);
+  }
+
+  const list = document.getElementById("archiveList");
+  list.innerHTML = "";
+  if (doneKeys.length === 0) {
+    list.innerHTML = `<div class="empty-state">아직 찍은 필사 도장이 없어요.<br>오늘의 사자성어·좋은 글귀·책 속 문장으로 가볍게 시작해 보세요.</div>`;
+    return;
+  }
+
+  for (const key of [...doneKeys].reverse()) {
+    const entry = getEntry(key);
+    const set = getSetForDate(key);
+    const card = document.createElement("button");
+    card.className = "entry-card";
+    card.innerHTML = `
+      <div class="entry-top">
+        <span class="entry-date">${key}</span>
+        <span class="entry-source">${set.idiom.reading}${getPhoto(key) ? " · 사진" : ""}</span>
+      </div>
+      <div class="entry-quote"></div>
+      <div class="entry-source"></div>
+      ${entry.memo ? `<div class="entry-memo"></div>` : ""}
+    `;
+    card.querySelector(".entry-quote").textContent = set.book.text;
+    card.querySelectorAll(".entry-source")[1].textContent = `— ${set.book.author}, 『${set.book.book}』`;
+    if (entry.memo) card.querySelector(".entry-memo").textContent = entry.memo;
+    card.addEventListener("click", () => {
+      state.selectedDate = key;
+      switchTab("today");
+    });
+    list.appendChild(card);
+  }
+}
+
+function renderLikes() {
+  const list = document.getElementById("likesList");
+  list.innerHTML = "";
+  const all = getAllBookQuotes();
+  const liked = all.filter(b => isLiked(b.id));
+
+  if (liked.length === 0) {
+    list.innerHTML = `<div class="empty-state">하트를 눌러 둔 책 속 문장이 아직 없어요.<br>마음에 닿는 문장에 하트를 눌러 모아 보세요.</div>`;
+    return;
+  }
+
+  for (const b of liked) {
+    const card = document.createElement("div");
+    card.className = "entry-card";
+    card.innerHTML = `
+      <div class="entry-top">
+        <span class="entry-date">책 속의 문장</span>
+        <button class="pill-btn" data-use="${b.id}" style="min-height:36px;padding:0 10px;font-size:13px;">오늘 일력에 올리기</button>
+      </div>
+      <div class="entry-quote"></div>
+      <div class="entry-source"></div>
+    `;
+    card.querySelector(".entry-quote").textContent = b.text;
+    card.querySelector(".entry-source").textContent = `— ${b.author}, 『${b.book}』`;
+    card.querySelector("[data-use]").addEventListener("click", () => {
+      const idx = all.findIndex(x => x.id === b.id);
+      if (idx >= 0) {
+        const baseIdx = ((dayIndexFromKey(state.selectedDate) % all.length) + all.length) % all.length;
+        const delta = idx - baseIdx;
+        localStorage.setItem(`mc_off_${state.selectedDate}`, String(delta));
+      }
+      switchTab("today");
+      showToast("선택한 문장을 오늘 일력에 올렸어요.");
+    });
+    list.appendChild(card);
+  }
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll(".view").forEach(v => {
+    v.classList.toggle("active", v.id === `view-${tab}`);
+  });
+  if (tab === "today") renderToday();
+  if (tab === "archive") renderArchive();
+  if (tab === "likes") renderLikes();
+}
+
+function applyFontPref(pref) {
+  document.getElementById("copyInput").classList.toggle("pen", pref === "pen");
+  document.querySelectorAll(".font-opt").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.font === pref);
+  });
+}
+
+// Music controls
+function syncMusicUI(playing) {
+  const btn = document.getElementById("musicPlayBtn");
+  const icon = document.getElementById("musicIcon");
+  const eq = document.getElementById("musicEq");
+  const status = document.getElementById("musicStatus");
+  const info = TRACKS[state.currentTrack] || TRACKS.satie;
+
+  document.getElementById("musicTitle").textContent = info.title;
+  btn.classList.toggle("playing", playing);
+  btn.setAttribute("aria-label", playing ? "음악 일시정지" : "음악 재생");
+  icon.innerHTML = `<use href="#glyph-${playing ? "pause" : "play"}"></use>`;
+  eq.classList.toggle("active", playing);
+  status.textContent = playing ? "재생 중 · 집중해서 써 보세요" : info.sub;
+
+  document.querySelectorAll(".track-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.track === state.currentTrack);
+  });
+}
+
+function toggleMusic() {
+  const audio = document.getElementById("bgmAudio");
+  if (audio.paused) {
+    const targetSrc = TRACKS[state.currentTrack].src;
+    if (!audio.getAttribute("src") || audio.getAttribute("src") !== targetSrc) {
+      audio.setAttribute("src", targetSrc);
+    }
+    audio.volume = 0.55;
+    audio.play().then(() => {
+      syncMusicUI(true);
+    }).catch(() => {
+      showToast("음악을 다시 한 번 눌러 주세요.");
+      syncMusicUI(false);
+    });
+  } else {
+    audio.pause();
+    syncMusicUI(false);
+  }
+}
+
+function selectTrack(trackKey) {
+  if (!TRACKS[trackKey]) return;
+  state.currentTrack = trackKey;
+  localStorage.setItem(KEY_TRACK_PREF, trackKey);
+  const audio = document.getElementById("bgmAudio");
+  const wasPlaying = !audio.paused;
+  audio.setAttribute("src", TRACKS[trackKey].src);
+  if (wasPlaying) {
+    audio.volume = 0.55;
+    audio.play().then(() => syncMusicUI(true)).catch(() => syncMusicUI(false));
+  } else {
+    syncMusicUI(false);
+  }
+}
+
+// Canvas postcard export (all 3 items on one morning card)
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  const lines = [];
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  for (const ln of lines) {
+    ctx.fillText(ln, x, y);
+    y += lineHeight;
+  }
+  return y;
+}
+
+function savePostcardImage() {
+  const set = getSetForDate(state.selectedDate);
+  const dt = parseDateKey(state.selectedDate);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#FBF8F1";
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.strokeStyle = "#E2D9C7";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(52, 52, 976, 1246);
+  ctx.fillStyle = "#B44535";
+  ctx.fillRect(52, 52, 976, 14);
+
+  // Date header
+  ctx.fillStyle = "#B44535";
+  ctx.font = "700 78px serif";
+  ctx.fillText(String(dt.getDate()), 104, 180);
+  ctx.fillStyle = "#5E5649";
+  ctx.font = "600 30px sans-serif";
+  ctx.fillText(`${dt.getFullYear()}년 ${dt.getMonth() + 1}월 · ${WEEKDAYS[dt.getDay()]}`, 214, 166);
+
+  ctx.strokeStyle = "#DDD4C2";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(104, 224);
+  ctx.lineTo(976, 224);
+  ctx.stroke();
+
+  let y = 300;
+  // 1. 사자성어
+  ctx.fillStyle = "#B44535";
+  ctx.font = "700 24px sans-serif";
+  ctx.fillText("① 오늘의 사자성어", 104, y);
+  y += 66;
+  ctx.fillStyle = "#221F1A";
+  ctx.font = "700 56px serif";
+  ctx.fillText(`${set.idiom.hanja}  ${set.idiom.reading}`, 104, y);
+  y += 50;
+  ctx.fillStyle = "#5E5649";
+  ctx.font = "400 28px sans-serif";
+  y = drawWrappedText(ctx, set.idiom.meaning, 104, y, 870, 42);
+
+  y += 42;
+  // 2. 좋은 글귀
+  ctx.fillStyle = "#B44535";
+  ctx.font = "700 24px sans-serif";
+  ctx.fillText("② 오늘의 좋은 글귀", 104, y);
+  y += 54;
+  ctx.fillStyle = "#221F1A";
+  ctx.font = "500 36px serif";
+  y = drawWrappedText(ctx, set.quote, 104, y, 870, 56);
+
+  y += 44;
+  // 3. 책 속의 문장
+  ctx.fillStyle = "#B44535";
+  ctx.font = "700 24px sans-serif";
+  ctx.fillText("③ 책 속의 문장", 104, y);
+  y += 54;
+  ctx.fillStyle = "#221F1A";
+  ctx.font = "500 38px serif";
+  y = drawWrappedText(ctx, set.book.text, 104, y, 870, 60);
+  y += 18;
+  ctx.fillStyle = "#5E5649";
+  ctx.font = "600 28px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(`— ${set.book.author}, 『${set.book.book}』`, 976, y);
+  ctx.textAlign = "left";
+
+  // Stamp
+  ctx.save();
+  ctx.translate(900, 1170);
+  ctx.rotate(-0.18);
+  ctx.strokeStyle = "#B44535";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 58, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#B44535";
+  ctx.font = "700 26px serif";
+  ctx.textAlign = "center";
+  ctx.fillText("아침", 0, -6);
+  ctx.fillText("필사", 0, 26);
+  ctx.restore();
+
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `아침필사_${state.selectedDate}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast("아침 일력 엽서를 저장했어요.");
+  }, "image/png");
+}
+
+function bindEvents() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("musicPlayBtn").addEventListener("click", toggleMusic);
+  document.querySelectorAll(".track-btn").forEach(btn => {
+    btn.addEventListener("click", () => selectTrack(btn.dataset.track));
+  });
+
+  document.getElementById("prevDayBtn").addEventListener("click", () => {
+    state.selectedDate = addDays(state.selectedDate, -1);
+    renderToday();
+  });
+  document.getElementById("nextDayBtn").addEventListener("click", () => {
+    state.selectedDate = addDays(state.selectedDate, 1);
+    renderToday();
+  });
+  document.getElementById("goTodayBtn").addEventListener("click", () => {
+    state.selectedDate = toDateKey(new Date());
+    renderToday();
+  });
+
+  // Select which section to transcribe
+  const selectTarget = t => {
+    state.target = t;
+    syncTargetSelectionUI();
+    const set = getSetForDate(state.selectedDate);
+    const targetStr = getTargetText(set, state.target);
+    document.getElementById("targetPreview").textContent = targetStr;
+    updateProgress(targetStr, document.getElementById("copyInput").value);
+    persistDraft();
+  };
+
+  document.querySelectorAll(".daily-block").forEach(el => {
+    el.addEventListener("click", () => {
+      selectTarget(el.dataset.target);
+      document.getElementById("copyInput").focus();
+    });
+  });
+
+  document.querySelectorAll(".target-chip").forEach(btn => {
+    btn.addEventListener("click", () => selectTarget(btn.dataset.target));
+  });
+
+  document.getElementById("likeBtn").addEventListener("click", () => {
+    const set = getSetForDate(state.selectedDate);
+    const next = !isLiked(set.book.id);
+    setLiked(set.book.id, next);
+    document.getElementById("likeBtn").classList.toggle("liked", next);
+    showToast(next ? "책 속 문장을 좋아요에 담았어요." : "좋아요를 해제했어요.");
+  });
+
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    const cur = getOffset(state.selectedDate);
+    localStorage.setItem(`mc_off_${state.selectedDate}`, String(cur + 1));
+    renderToday();
+    showToast("새로운 사자성어·글귀·책 문장으로 바꿨어요.");
+  });
+
+  document.getElementById("saveCardBtn").addEventListener("click", savePostcardImage);
+
+  document.querySelectorAll(".font-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pref = btn.dataset.font;
+      localStorage.setItem(KEY_FONT_PREF, pref);
+      applyFontPref(pref);
+    });
+  });
+
+  document.getElementById("copyInput").addEventListener("input", e => {
+    const set = getSetForDate(state.selectedDate);
+    updateProgress(getTargetText(set, state.target), e.target.value);
+    persistDraft();
+  });
+
+  document.getElementById("memoInput").addEventListener("input", () => persistDraft());
+
+  document.getElementById("completeBtn").addEventListener("click", () => {
+    const set = getSetForDate(state.selectedDate);
+    const prev = getEntry(state.selectedDate);
+    const nextDone = !prev.done;
+    saveEntry(state.selectedDate, {
+      ...prev,
+      text: document.getElementById("copyInput").value,
+      memo: document.getElementById("memoInput").value,
+      target: state.target,
+      bookId: set.book.id,
+      done: nextDone,
+      completedAt: nextDone ? new Date().toISOString() : ""
+    });
+    renderToday();
+    showToast(nextDone ? "오늘의 필사 완료 도장을 찍었어요!" : "완료를 취소했어요.");
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    document.getElementById("copyInput").value = "";
+    document.getElementById("memoInput").value = "";
+    const set = getSetForDate(state.selectedDate);
+    const prev = getEntry(state.selectedDate);
+    saveEntry(state.selectedDate, { ...prev, text: "", memo: "", bookId: set.book.id, done: false });
+    renderToday();
+    showToast("입력 내용을 비웠어요.");
+  });
+
+  document.getElementById("photoBtn").addEventListener("click", () => {
+    document.getElementById("photoInput").click();
+  });
+
+  document.getElementById("photoInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.72);
+        if (!setPhoto(state.selectedDate, compressed)) {
+          showToast("저장 공간이 부족해요. 예전 사진을 정리해 주세요.");
+          return;
+        }
+        renderToday();
+        showToast("손글씨 사진을 올렸어요.");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("photoRemoveBtn").addEventListener("click", () => {
+    setPhoto(state.selectedDate, "");
+    renderToday();
+    showToast("사진을 삭제했어요.");
+  });
+
+  document.getElementById("calPrevBtn").addEventListener("click", () => {
+    state.calMonth--;
+    if (state.calMonth < 0) {
+      state.calMonth = 11;
+      state.calYear--;
+    }
+    renderArchive();
+  });
+
+  document.getElementById("calNextBtn").addEventListener("click", () => {
+    state.calMonth++;
+    if (state.calMonth > 11) {
+      state.calMonth = 0;
+      state.calYear++;
+    }
+    renderArchive();
+  });
+
+  document.getElementById("addCustomBtn").addEventListener("click", () => {
+    const textEl = document.getElementById("customTextInput");
+    const authorEl = document.getElementById("customAuthorInput");
+    const bookEl = document.getElementById("customBookInput");
+    const text = textEl.value.trim();
+    const author = authorEl.value.trim() || "미상";
+    const book = bookEl.value.trim() || "나의 책 기록";
+    if (!text) {
+      showToast("문장을 입력해 주세요.");
+      return;
+    }
+    const id = "cb" + Date.now();
+    const ids = getCustomIds();
+    ids.push(id);
+    localStorage.setItem(KEY_CUSTOM_INDEX, JSON.stringify(ids));
+    localStorage.setItem(`mc_cbook_${id}`, JSON.stringify({ id, text, author, book }));
+    setLiked(id, true);
+    textEl.value = "";
+    authorEl.value = "";
+    bookEl.value = "";
+    document.getElementById("composerDetails").open = false;
+    renderLikes();
+    showToast("내 책 문장을 담고 좋아요에 올렸어요.");
+  });
+}
+
+// Init
+applyFontPref(localStorage.getItem(KEY_FONT_PREF) || "plain");
+syncMusicUI(false);
+bindEvents();
+renderToday();
+</script>
+</body>
+</html>
